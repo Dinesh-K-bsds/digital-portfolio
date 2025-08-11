@@ -86,16 +86,20 @@ async def get_nearby_services(lat: float, lng: float, radius: float = 10.0, cate
     
     nearby_services = []
     for service in services:
+        # Convert to EmergencyService model to handle serialization properly
+        service_obj = EmergencyService(**service)
+        
         # Calculate approximate distance using Haversine formula (simplified)
-        lat_diff = abs(service['latitude'] - lat)
-        lng_diff = abs(service['longitude'] - lng)
+        lat_diff = abs(service_obj.latitude - lat)
+        lng_diff = abs(service_obj.longitude - lng)
         
         # Rough approximation: 1 degree ≈ 111 km
         distance = ((lat_diff ** 2) + (lng_diff ** 2)) ** 0.5 * 111
         
         if distance <= radius:
-            service['distance'] = round(distance, 2)
-            nearby_services.append(service)
+            service_dict = service_obj.dict()
+            service_dict['distance'] = round(distance, 2)
+            nearby_services.append(service_dict)
     
     # Sort by distance
     nearby_services.sort(key=lambda x: x['distance'])
